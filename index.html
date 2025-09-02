@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Booking Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">BookingPro Enterprise</div>
+            <div class="header-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalBookings">0</div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRevenue">$0</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="occupancyRate">0%</div>
+                    <div class="stat-label">Occupancy</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <h2 class="form-title" id="formTitle">Add New Booking</h2>
+                <form id="bookingForm" class="form-grid">
+                    <div class="form-group">
+                        <label for="guestName">Guest Name *</label>
+                        <input type="text" id="guestName" class="form-control" required>
+                        <div class="error-message" id="guestNameError">Guest name is required</div>
+                    </div>
+                    
+                   <div class="form-group">
+    <label for="guestEmail">Email Address</label>
+    <input type="email" id="guestEmail" class="form-control">
+    <div class="error-message" id="guestEmailError">Please enter a valid email</div>
+</div>
+                    
+                    <div class="form-group">
+                     <label for="guestPhone">Phone Number</label>
+                     <input type="tel" id="guestPhone" class="form-control">
+                     <div class="error-message" id="guestPhoneError">Please enter a valid phone number</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="checkinDate">Check-in Date *</label>
+                        <input type="date" id="checkinDate" class="form-control" required>
+                        <div class="error-message" id="checkinError">Check-in date must be today or future</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="checkoutDate">Check-out Date *</label>
+                        <input type="date" id="checkoutDate" class="form-control" required>
+                        <div class="error-message" id="checkoutError">Check-out must be after check-in</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="roomType">Room Type *</label>
+                        <select id="roomType" class="form-control" required>
+                            <option value="">Select Room Type</option>
+                            <option value="Standard">Standard - $99/night</option>
+                            <option value="Deluxe">Deluxe - $149/night</option>
+                            <option value="Suite">Suite - $249/night</option>
+                            <option value="Presidential">Presidential Suite - $499/night</option>
+                        </select>
+                        <div class="error-message" id="roomTypeError">Please select a room type</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="guests">Number of Guests</label>
+                        <select id="guests" class="form-control">
+                            <option value="1">1 Guest</option>
+                            <option value="2" selected>2 Guests</option>
+                            <option value="3">3 Guests</option>
+                            <option value="4">4 Guests</option>
+                            <option value="5+">5+ Guests</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bookingStatus">Status</label>
+                        <select id="bookingStatus" class="form-control">
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="priority">Priority</label>
+                        <select id="priority" class="form-control">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="specialRequests">Special Requests</label>
+                        <textarea id="specialRequests" class="form-control" rows="3" placeholder="Any special requests or notes..."></textarea>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">Add Booking</button>
+                        <button type="button" class="btn btn-secondary" id="cancelBtn" style="display: none;">Cancel Edit</button>
+                        <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Table Section -->
+            <section class="table-section">
+                <!-- Controls -->
+                <div class="controls-section">
+                    <div class="search-container">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search bookings...">
+                        <span class="search-icon">🔍</span>
+                    </div>
+                    
+                    <div class="filters">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Statuses</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        
+                        <select id="roomFilter" class="filter-select">
+                            <option value="">All Rooms</option>
+                            <option value="Standard">Standard</option>
+                            <option value="Deluxe">Deluxe</option>
+                            <option value="Suite">Suite</option>
+                            <option value="Presidential">Presidential</option>
+                        </select>
+                        
+                        <button class="btn btn-secondary" id="viewToggle">📅 Calendar View</button>
+                        
+                        <div class="export-options">
+                            <button class="btn btn-success" id="exportBtn">Export ⬇</button>
+                            <div class="export-dropdown" id="exportDropdown">
+                                <div class="export-option" data-format="csv">Export as CSV</div>
+                                <div class="export-option" data-format="json">Export as JSON</div>
+                                <div class="export-option" data-format="pdf">Export as PDF</div>
+                            </div>
+                        </div>
+                        
+                        <label for="importFile" class="btn btn-warning">Import 📄</label>
+                        <input type="file" id="importFile" accept=".csv,.json" style="display: none;">
+                    </div>
+                </div>
+                
+                <!-- Table -->
+                <div class="table-container" id="tableView">
+                    <table class="bookings-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="id">ID</th>
+                                <th class="sortable" data-sort="guestName">Guest</th>
+                                <th class="sortable" data-sort="guestEmail">Email</th>
+                                <th class="sortable" data-sort="checkinDate">Check-in</th>
+                                <th class="sortable" data-sort="checkoutDate">Check-out</th>
+                                <th class="sortable" data-sort="nights">Nights</th>
+                                <th class="sortable" data-sort="roomType">Room</th>
+                                <th class="sortable" data-sort="guests">Guests</th>
+                                <th class="sortable" data-sort="totalPrice">Total</th>
+                                <th class="sortable" data-sort="bookingStatus">Status</th>
+                                <th class="sortable" data-sort="priority">Priority</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsBody"></tbody>
+                    </table>
+                </div>
+                
+                <!-- Calendar View -->
+                <div class="calendar-view" id="calendarView">
+                    <!-- Calendar will be generated here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <h3>Booking Details</h3>
+            <div id="bookingDetails"></div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Application State
+        class BookingManager {
+            constructor() {
+                this.bookings = this.loadBookings();
+                this.editingId = null;
+                this.sortColumn = 'id';
+                this.sortDirection = 'asc';
+                this.currentView = 'table';
+                this.roomPrices = {
+                    'Standard': 99,
+                    'Deluxe': 149,
+                    'Suite': 249,
+                    'Presidential': 499
+                };
+                this.currentMonth = new Date(); // Added for calendar navigation
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.updateDisplay();
+                this.updateStats();
+                this.setMinDates();
+            }
+
+            loadBookings() {
+                try {
+                    return JSON.parse(localStorage.getItem('bookingsPro') || '[]');
+                } catch (e) {
+                    console.error('Error loading bookings:', e);
+                    return [];
+                }
+            }
+
+            saveBookings() {
+                try {
+                    localStorage.setItem('bookingsPro', JSON.stringify(this.bookings));
+                } catch (e) {
+                    console.error('Error saving bookings:', e);
+                    this.showNotification('Error saving data', 'error');
+                }
+            }
+
+            bindEvents() {
+                // Form submission
+                document.getElementById('bookingForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleFormSubmit();
+                });
+
+                // Search and filters
+                document.getElementById('searchInput').addEventListener('input', () => this.updateDisplay());
+                document.getElementById('statusFilter').addEventListener('change', () => this.updateDisplay());
+                document.getElementById('roomFilter').addEventListener('change', () => this.updateDisplay());
+
+                // Table sorting
+                document.querySelectorAll('.sortable').forEach(th => {
+                    th.addEventListener('click', () => this.handleSort(th.dataset.sort));
+                });
+
+                // Export/Import
+                document.getElementById('exportBtn').addEventListener('click', () => this.toggleExportDropdown());
+                document.querySelectorAll('.export-option').forEach(option => {
+                    option.addEventListener('click', () => this.exportData(option.dataset.format));
+                });
+                document.getElementById('importFile').addEventListener('change', (e) => this.importData(e));
+
+                // View toggle
+                document.getElementById('viewToggle').addEventListener('click', () => this.toggleView());
+
+                // Cancel edit
+                document.getElementById('cancelBtn').addEventListener('click', () => this.cancelEdit());
+
+                // Close modal on outside click
+                document.getElementById('bookingModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'bookingModal') this.closeModal();
+                });
+
+                // Form validation
+                this.bindValidation();
+
+                // Date dependencies
+                document.getElementById('checkinDate').addEventListener('change', () => this.updateCheckoutMin());
+            }
+
+            bindValidation() {
+                const inputs = ['guestName', 'guestEmail', 'guestPhone', 'checkinDate', 'checkoutDate', 'roomType'];
+                inputs.forEach(id => {
+                    const input = document.getElementById(id);
+                    input.addEventListener('blur', () => this.validateField(id));
+                    input.addEventListener('input', () => this.clearError(id));
+                });
+            }
+
+            setMinDates() {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('checkinDate').min = today;
+                document.getElementById('checkoutDate').min = today;
+            }
+
+            updateCheckoutMin() {
+                const checkinDate = document.getElementById('checkinDate').value;
+                if (checkinDate) {
+                    const minCheckout = new Date(checkinDate);
+                    minCheckout.setDate(minCheckout.getDate() + 1);
+                    document.getElementById('checkoutDate').min = minCheckout.toISOString().split('T')[0];
+                }
+            }
+
+            validateField(fieldId) {
+                const field = document.getElementById(fieldId);
+                const errorElement = document.getElementById(fieldId + 'Error');
+                let isValid = true;
+
+                switch (fieldId) {
+                    case 'guestName':
+                        isValid = field.value.trim().length >= 2;
+                        break;
+                    case 'guestEmail':
+                        if (field.value) {
+                            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                            isValid = emailRegex.test(field.value);
+                        }
+                        break;
+                    case 'guestPhone':
+                        if (field.value) {
+                            const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+                            isValid = phoneRegex.test(field.value.replace(/\D/g, ''));
+                        }
+                        break;
+                    case 'checkinDate':
+                        const today = new Date().toISOString().split('T')[0];
+                        isValid = field.value && field.value >= today;
+                        break;
+                    case 'checkoutDate':
+                        const checkinDate = document.getElementById('checkinDate').value;
+                        isValid = field.value && checkinDate && field.value > checkinDate;
+                        break;
+                    case 'roomType':
+                        isValid = field.value !== '';
+                        break;
+                }
+
+                if (isValid) {
+                    field.classList.remove('error');
+                    errorElement.classList.remove('show');
+                } else {
+                    field.classList.add('error');
+                    errorElement.classList.add('show');
+                }
+
+                return isValid;
+            }
+
+            clearError(fieldId) {
+                const field = document.getElementById(fieldId);
+                const errorElement = document.getElementById(fieldId + 'Error');
+                field.classList.remove('error');
+                errorElement.classList.remove('show');
+            }
+
+            validateForm() {
+                const requiredFields = ['guestName', 'checkinDate', 'checkoutDate', 'roomType'];
+                const optionalFields = ['guestEmail', 'guestPhone'];
+                
+                let isValid = true;
+                
+                requiredFields.forEach(fieldId => {
+                    if (!this.validateField(fieldId)) {
+                        isValid = false;
+                    }
+                });
+
+                optionalFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (field.value) {
+                        this.validateField(fieldId);
+                    }
+                });
+
+                return isValid;
+            }
+
+            handleFormSubmit() {
+                if (!this.validateForm()) {
+                    this.showNotification('Please fix the errors in the form', 'error');
+                    return;
+                }
+
+                const formData = this.getFormData();
+                
+                if (this.editingId !== null) {
+                    this.updateBooking(formData);
+                } else {
+                    this.addBooking(formData);
+                }
+            }
+
+            getFormData() {
+                const checkinDate = document.getElementById('checkinDate').value;
+                const checkoutDate = document.getElementById('checkoutDate').value;
+                const roomType = document.getElementById('roomType').value;
+                const nights = this.calculateNights(checkinDate, checkoutDate);
+                const totalPrice = this.calculatePrice(roomType, nights);
+
+                return {
+                    id: this.editingId !== null ? this.bookings[this.editingId].id : Date.now(),
+                    guestName: document.getElementById('guestName').value.trim(),
+                    guestEmail: document.getElementById('guestEmail').value.trim(),
+                    guestPhone: document.getElementById('guestPhone').value.trim(),
+                    checkinDate,
+                    checkoutDate,
+                    roomType,
+                    guests: document.getElementById('guests').value,
+                    bookingStatus: document.getElementById('bookingStatus').value,
+                    priority: document.getElementById('priority').value,
+                    specialRequests: document.getElementById('specialRequests').value.trim(),
+                    nights,
+                    totalPrice,
+                    createdAt: this.editingId !== null ? this.bookings[this.editingId].createdAt : new Date().toISOString()
+                };
+            }
+
+            addBooking(bookingData) {
+                this.bookings.push(bookingData);
+                this.saveBookings();
+                this.resetForm();
+                this.updateDisplay();
+                this.updateStats();
+                this.showNotification(`Booking for ${bookingData.guestName} added successfully!`, 'success');
+            }
+
+            updateBooking(bookingData) {
+                this.bookings[this.editingId] = bookingData;
+                this.saveBookings();
+                this.resetForm();
+                this.cancelEdit();
+                this.updateDisplay();
+                this.updateStats();
+                this.showNotification(`Booking for ${bookingData.guestName} updated successfully!`, 'success');
+            }
+
+            calculateNights(checkin, checkout) {
+                const checkinDate = new Date(checkin);
+                const checkoutDate = new Date(checkout);
+                const diffTime = checkoutDate - checkinDate;
+                return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            }
+
+            calculatePrice(roomType, nights) {
+                return this.roomPrices[roomType] * nights;
+            }
+
+            resetForm() {
+                document.getElementById('bookingForm').reset();
+                document.getElementById('guests').value = '2';
+                document.getElementById('bookingStatus').value = 'Confirmed';
+                document.getElementById('priority').value = 'Medium';
+                this.clearAllErrors();
+            }
+
+            clearAllErrors() {
+                document.querySelectorAll('.error-message').forEach(error => {
+                    error.classList.remove('show');
+                });
+                document.querySelectorAll('.form-control').forEach(control => {
+                    control.classList.remove('error');
+                });
+            }
+
+            cancelEdit() {
+                this.editingId = null;
+                document.getElementById('formTitle').textContent = 'Add New Booking';
+                document.getElementById('submitBtn').textContent = 'Add Booking';
+                document.getElementById('cancelBtn').style.display = 'none';
+                this.resetForm();
+            }
+
+            editBooking(index) {
+                const booking = this.bookings[index];
+                this.editingId = index;
+                
+                // Populate form
+                document.getElementById('guestName').value = booking.guestName;
+                document.getElementById('guestEmail').value = booking.guestEmail || '';
+                document.getElementById('guestPhone').value = booking.guestPhone || '';
+                document.getElementById('checkinDate').value = booking.checkinDate;
+                document.getElementById('checkoutDate').value = booking.checkoutDate;
+                document.getElementById('roomType').value = booking.roomType;
+                document.getElementById('guests').value = booking.guests;
+                document.getElementById('bookingStatus').value = booking.bookingStatus;
+                document.getElementById('priority').value = booking.priority;
+                document.getElementById('specialRequests').value = booking.specialRequests || '';
+                
+                // Update UI
+                document.getElementById('formTitle').textContent = 'Edit Booking';
+                document.getElementById('submitBtn').textContent = 'Update Booking';
+                document.getElementById('cancelBtn').style.display = 'inline-block';
+                
+                // Scroll to form
+                document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            deleteBooking(index) {
+                const booking = this.bookings[index];
+                if (confirm(`Are you sure you want to delete the booking for ${booking.guestName}?`)) {
+                    this.bookings.splice(index, 1);
+                    this.saveBookings();
+                    this.updateDisplay();
+                    this.updateStats();
+                    this.showNotification(`Booking for ${booking.guestName} deleted successfully!`, 'success');
+                }
+            }
+
+            viewBookingDetails(index) {
+                const booking = this.bookings[index];
+                const modal = document.getElementById('bookingModal');
+                const details = document.getElementById('bookingDetails');
+                
+                details.innerHTML = `
+                    <div style="margin-bottom: 15px;">
+                        <strong>Guest:</strong> ${booking.guestName}<br>
+                        ${booking.guestEmail ? `<strong>Email:</strong> ${booking.guestEmail}<br>` : ''}
+                        ${booking.guestPhone ? `<strong>Phone:</strong> ${booking.guestPhone}<br>` : ''}
+                        <strong>Check-in:</strong> ${this.formatDate(booking.checkinDate)}<br>
+                        <strong>Check-out:</strong> ${this.formatDate(booking.checkoutDate)}<br>
+                        <strong>Duration:</strong> ${booking.nights} night(s)<br>
+                        <strong>Room:</strong> ${booking.roomType}<br>
+                        <strong>Guests:</strong> ${booking.guests}<br>
+                        <strong>Total Price:</strong> ${booking.totalPrice}<br>
+                        <strong>Status:</strong> <span class="status-badge status-${booking.bookingStatus.toLowerCase()}">${booking.bookingStatus}</span><br>
+                        <strong>Priority:</strong> <span class="priority-${booking.priority.toLowerCase()}">${booking.priority}</span><br>
+                        ${booking.specialRequests ? `<strong>Special Requests:</strong> ${booking.specialRequests}<br>` : ''}
+                        <strong>Booking Date:</strong> ${this.formatDateTime(booking.createdAt)}
+                    </div>
+                `;
+                
+                modal.classList.add('show');
+            }
+
+            closeModal() {
+                document.getElementById('bookingModal').classList.remove('show');
+            }
+
+            updateDisplay() {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const statusFilter = document.getElementById('statusFilter').value;
+                const roomFilter = document.getElementById('roomFilter').value;
+                
+                let filteredBookings = this.bookings.filter(booking => {
+                    const matchesSearch = booking.guestName.toLowerCase().includes(searchTerm) ||
+                                        (booking.guestEmail && booking.guestEmail.toLowerCase().includes(searchTerm));
+                    const matchesStatus = !statusFilter || booking.bookingStatus === statusFilter;
+                    const matchesRoom = !roomFilter || booking.roomType === roomFilter;
+                    
+                    return matchesSearch && matchesStatus && matchesRoom;
+                });
+
+                // Sort bookings
+                this.sortBookings(filteredBookings);
+                
+                // Update table
+                this.renderTable(filteredBookings);
+                
+                // If in calendar view, re-render calendar (since filters might affect it, but for simplicity, we render all bookings in calendar)
+                if (this.currentView === 'calendar') {
+                    this.renderCalendar();
+                }
+            }
+
+            sortBookings(bookings) {
+                bookings.sort((a, b) => {
+                    let aVal = a[this.sortColumn];
+                    let bVal = b[this.sortColumn];
+                    
+                    // Handle special cases
+                    if (this.sortColumn === 'id') {
+                        aVal = this.bookings.indexOf(a);
+                        bVal = this.bookings.indexOf(b);
+                    }
+                    
+                    if (typeof aVal === 'string') {
+                        aVal = aVal.toLowerCase();
+                        bVal = bVal.toLowerCase();
+                    }
+                    
+                    if (aVal < bVal) return this.sortDirection === 'asc' ? -1 : 1;
+                    if (aVal > bVal) return this.sortDirection === 'asc' ? 1 : -1;
+                    return 0;
+                });
+            }
+
+            renderTable(bookings) {
+                const tbody = document.getElementById('bookingsBody');
+                tbody.innerHTML = '';
+                
+                bookings.forEach((booking, displayIndex) => {
+                    const originalIndex = this.bookings.indexOf(booking);
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${displayIndex + 1}</td>
+                        <td>${booking.guestName}</td>
+                        <td>${booking.guestEmail || 'N/A'}</td>
+                        <td>${this.formatDate(booking.checkinDate)}</td>
+                        <td>${this.formatDate(booking.checkoutDate)}</td>
+                        <td>${booking.nights}</td>
+                        <td>${booking.roomType}</td>
+                        <td>${booking.guests}</td>
+                        <td>${booking.totalPrice}</td>
+                        <td><span class="status-badge status-${booking.bookingStatus.toLowerCase()}">${booking.bookingStatus}</span></td>
+                        <td><span class="priority-${booking.priority.toLowerCase()}">${booking.priority}</span></td>
+                        <td class="action-buttons">
+                            <button class="action-btn btn-warning editBtn" onclick="bookingManager.viewBookingDetails(${originalIndex})">View</button>
+                            <button class="action-btn btn-warning editBtn" onclick="bookingManager.editBooking(${originalIndex})">Edit</button>
+                            <button class="action-btn btn-danger deleteBtn" onclick="bookingManager.deleteBooking(${originalIndex})">Delete</button>
+                        </td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+            }
+
+            handleSort(column) {
+                if (this.sortColumn === column) {
+                    this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+                } else {
+                    this.sortColumn = column;
+                    this.sortDirection = 'asc';
+                }
+                
+                // Update sort indicators
+                document.querySelectorAll('.sortable').forEach(th => {
+                    th.classList.remove('sort-asc', 'sort-desc');
+                    if (th.dataset.sort === column) {
+                        th.classList.add(`sort-${this.sortDirection}`);
+                    }
+                });
+                
+                this.updateDisplay();
+            }
+
+            updateStats() {
+                const total = this.bookings.length;
+                const revenue = this.bookings.reduce((sum, booking) => sum + booking.totalPrice, 0);
+                const confirmedBookings = this.bookings.filter(b => b.bookingStatus === 'Confirmed').length;
+                const occupancyRate = total > 0 ? Math.round((confirmedBookings / total) * 100) : 0;
+                
+                document.getElementById('totalBookings').textContent = total;
+                document.getElementById('totalRevenue').textContent = `${revenue.toLocaleString()}`;
+                document.getElementById('occupancyRate').textContent = `${occupancyRate}%`;
+            }
+
+            formatDate(dateString) {
+                return new Date(dateString).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            }
+
+            formatDateTime(dateString) {
+                return new Date(dateString).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+
+            toggleExportDropdown() {
+                const dropdown = document.getElementById('exportDropdown');
+                dropdown.classList.toggle('show');
+                
+                // Close on outside click
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.export-options')) {
+                        dropdown.classList.remove('show');
+                    }
+                }, { once: true });
+            }
+
+            exportData(format) {
+                document.getElementById('exportDropdown').classList.remove('show');
+                
+                switch (format) {
+                    case 'csv':
+                        this.exportCSV();
+                        break;
+                    case 'json':
+                        this.exportJSON();
+                        break;
+                    case 'pdf':
+                        this.exportPDF();
+                        break;
+                }
+            }
+
+            exportCSV() {
+                const headers = ['Guest Name', 'Email', 'Phone', 'Check-in', 'Check-out', 'Nights', 'Room Type', 'Guests', 'Total Price', 'Status', 'Priority', 'Special Requests', 'Booking Date'];
+                let csv = headers.join(',') + '\n';
+                
+                this.bookings.forEach(booking => {
+                    const row = [
+                        `"${booking.guestName.replace(/"/g, '""')}"`,
+                        `"${(booking.guestEmail || '').replace(/"/g, '""')}"`,
+                        `"${(booking.guestPhone || '').replace(/"/g, '""')}"`,
+                        booking.checkinDate,
+                        booking.checkoutDate,
+                        booking.nights,
+                        `"${booking.roomType.replace(/"/g, '""')}"`,
+                        booking.guests,
+                        booking.totalPrice,
+                        `"${booking.bookingStatus.replace(/"/g, '""')}"`,
+                        `"${booking.priority.replace(/"/g, '""')}"`,
+                        `"${(booking.specialRequests || '').replace(/"/g, '""')}"`,
+                        `"${this.formatDateTime(booking.createdAt).replace(/"/g, '""')}"`
+                    ];
+                    csv += row.join(',') + '\n';
+                });
+                
+                this.downloadFile(csv, 'bookings.csv', 'text/csv');
+                this.showNotification('CSV exported successfully!', 'success');
+            }
+
+            exportJSON() {
+                const jsonData = JSON.stringify(this.bookings, null, 2);
+                this.downloadFile(jsonData, 'bookings.json', 'application/json');
+                this.showNotification('JSON exported successfully!', 'success');
+            }
+
+            exportPDF() {
+                // Simple text-based export as before; for true PDF, a library like jsPDF would be needed, but keeping it simple here
+                let content = `BOOKING REPORT\n\nGenerated: ${new Date().toLocaleString()}\n\n`;
+                content += `Total Bookings: ${this.bookings.length}\n`;
+                content += `Total Revenue: ${this.bookings.reduce((sum, b) => sum + b.totalPrice, 0)}\n\n`;
+                content += '='.repeat(80) + '\n\n';
+                
+                this.bookings.forEach((booking, index) => {
+                    content += `${index + 1}. ${booking.guestName}\n`;
+                    content += `   Email: ${booking.guestEmail || 'N/A'}\n`;
+                    content += `   Dates: ${booking.checkinDate} to ${booking.checkoutDate} (${booking.nights} nights)\n`;
+                    content += `   Room: ${booking.roomType} | Guests: ${booking.guests}\n`;
+                    content += `   Total: ${booking.totalPrice} | Status: ${booking.bookingStatus}\n`;
+                    if (booking.specialRequests) {
+                        content += `   Special Requests: ${booking.specialRequests}\n`;
+                    }
+                    content += '\n';
+                });
+                
+                this.downloadFile(content, 'bookings-report.txt', 'text/plain');
+                this.showNotification('Report exported successfully!', 'success');
+            }
+
+            downloadFile(content, filename, mimeType) {
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            importData(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        let importedData = [];
+                        
+                        if (file.name.endsWith('.json')) {
+                            importedData = JSON.parse(e.target.result);
+                        } else if (file.name.endsWith('.csv')) {
+                            // Improved CSV parsing to handle quoted fields with commas
+                            const lines = e.target.result.split('\n').slice(1); // Skip header
+                            lines.forEach(line => {
+                                if (!line.trim()) return;
+                                // Parse CSV line with quoted fields
+                                const fields = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+                                const cleanFields = fields.map(field => field.replace(/^"|"$/g, '').replace(/""/g, '"'));
+                                const [name, email, phone, checkin, checkout, nights, room, guests, price, status, priority, requests, created] = cleanFields;
+                                if (name && checkin && checkout && room) {
+                                    importedData.push({
+                                        id: Date.now() + Math.random(),
+                                        guestName: name,
+                                        guestEmail: email || '',
+                                        guestPhone: phone || '',
+                                        checkinDate: checkin,
+                                        checkoutDate: checkout,
+                                        roomType: room,
+                                        guests: guests || '2',
+                                        bookingStatus: status || 'Confirmed',
+                                        priority: priority || 'Medium',
+                                        specialRequests: requests || '',
+                                        nights: parseInt(nights) || this.calculateNights(checkin, checkout),
+                                        totalPrice: parseInt(price) || this.calculatePrice(room, parseInt(nights) || this.calculateNights(checkin, checkout)),
+                                        createdAt: created || new Date().toISOString()
+                                    });
+                                }
+                            });
+                        }
+                        
+                        if (importedData.length > 0) {
+                            this.bookings = [...this.bookings, ...importedData];
+                            this.saveBookings();
+                            this.updateDisplay();
+                            this.updateStats();
+                            this.showNotification(`${importedData.length} bookings imported successfully!`, 'success');
+                        } else {
+                            this.showNotification('No valid bookings found in file', 'warning');
+                        }
+                    } catch (error) {
+                        console.error('Import error:', error);
+                        this.showNotification('Error importing file', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                event.target.value = ''; // Reset file input
+            }
+
+            toggleView() {
+                this.currentView = this.currentView === 'table' ? 'calendar' : 'table';
+                const tableView = document.getElementById('tableView');
+                const calendarView = document.getElementById('calendarView');
+                const toggleBtn = document.getElementById('viewToggle');
+                
+                if (this.currentView === 'calendar') {
+                    tableView.style.display = 'none';
+                    calendarView.style.display = 'block'; // Changed to block for simplicity, assuming CSS handles grid
+                    toggleBtn.textContent = '📋 Table View';
+                    this.renderCalendar();
+                } else {
+                    tableView.style.display = 'block';
+                    calendarView.style.display = 'none';
+                    toggleBtn.textContent = '📅 Calendar View';
+                }
+            }
+
+            renderCalendar() {
+                const calendarView = document.getElementById('calendarView');
+                calendarView.innerHTML = '';
+
+                // Calendar header with navigation
+                const header = document.createElement('div');
+                header.className = 'calendar-header';
+                header.innerHTML = `
+                    <button id="prevMonth">Previous</button>
+                    <span id="monthName">${this.currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}</span>
+                    <button id="nextMonth">Next</button>
+                `;
+                calendarView.appendChild(header);
+
+                // Bind navigation events
+                document.getElementById('prevMonth').addEventListener('click', () => {
+                    this.currentMonth.setMonth(this.currentMonth.getMonth() - 1);
+                    this.renderCalendar();
+                });
+                document.getElementById('nextMonth').addEventListener('click', () => {
+                    this.currentMonth.setMonth(this.currentMonth.getMonth() + 1);
+                    this.renderCalendar();
+                });
+
+                // Days of the week
+                const daysHeader = document.createElement('div');
+                daysHeader.className = 'calendar-days';
+                daysHeader.innerHTML = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => `<div>${day}</div>`).join('');
+                calendarView.appendChild(daysHeader);
+
+                // Calendar grid
+                const grid = document.createElement('div');
+                grid.className = 'calendar-grid';
+                calendarView.appendChild(grid);
+
+                // Calculate calendar details
+                const year = this.currentMonth.getFullYear();
+                const month = this.currentMonth.getMonth();
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                // Add empty cells for days before the first
+                for (let i = 0; i < firstDay; i++) {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.className = 'calendar-cell empty';
+                    grid.appendChild(emptyCell);
+                }
+
+                // Add cells for each day
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'calendar-cell';
+                    cell.innerHTML = `<div class="day-number">${day}</div>`;
+
+                    // Find active bookings for this day (bookings where checkin <= day < checkout, and status != Cancelled)
+                    const currentDate = new Date(year, month, day);
+                    const currentDateStr = currentDate.toISOString().split('T')[0];
+                    const activeBookings = this.bookings.filter(booking => {
+                        if (booking.bookingStatus === 'Cancelled') return false;
+                        const checkin = new Date(booking.checkinDate);
+                        const checkout = new Date(booking.checkoutDate);
+                        return currentDate >= checkin && currentDate < checkout;
+                    });
+
+                    if (activeBookings.length > 0) {
+                        cell.classList.add('occupied');
+                        const occupancyInfo = document.createElement('div');
+                        occupancyInfo.className = 'occupancy-info';
+                        occupancyInfo.innerHTML = `<strong>Occupied: ${activeBookings.length}</strong><ul>${activeBookings.map(b => `<li>${b.guestName} (${b.roomType})</li>`).join('')}</ul>`;
+                        cell.appendChild(occupancyInfo);
+                    } else {
+                        cell.classList.add('available');
+                    }
+
+                    grid.appendChild(cell);
+                }
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = `notification ${type} show`;
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize the application
+        const bookingManager = new BookingManager();
+
+        window.closeModal = () => bookingManager.closeModal();
+    </script>
+</body>
+</html>
